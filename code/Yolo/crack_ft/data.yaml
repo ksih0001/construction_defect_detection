@@ -1,0 +1,5 @@
+path: /Users/sky/fyp/code/Yolo/crack_ft/data
+train: images/train
+val: images/validation
+names:
+  0: crack

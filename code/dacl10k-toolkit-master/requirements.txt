@@ -1,0 +1,12 @@
+tqdm
+Pillow
+torch
+torchvision
+numpy
+pandas
+scikit-image
+shapely
+joblib
+contextlib2
+pathlib
+psutil
