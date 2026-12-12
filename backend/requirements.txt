@@ -1,0 +1,7 @@
+numpy>=1.26
+Pillow>=10.2
+reportlab>=4.2
+
+# Optional: enable the repository's YOLO crack detector (--mode yolo|hybrid).
+# Install only when you intend to run model inference; rules mode works without it.
+# ultralytics>=8.3

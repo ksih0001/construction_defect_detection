@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="740" viewBox="0 0 640 740" fill="none">
+<defs>
+<linearGradient id="sky" x2="0.3" y2="1"><stop stop-color="#bedcde"/><stop offset="1" stop-color="#f3f2dc"/></linearGradient>
+<linearGradient id="sun" x2="1" y2=".2"><stop stop-color="#d3cdc0"/><stop offset="1" stop-color="#fff2d8"/></linearGradient>
+<linearGradient id="side" x2=".7" y2=".6"><stop stop-color="#829497"/><stop offset="1" stop-color="#4c6673"/></linearGradient>
+<linearGradient id="recess" x2="0" y2="1"><stop stop-color="#0a2836"/><stop offset="1" stop-color="#31515d"/></linearGradient>
+<pattern id="form" width="86" height="66" patternUnits="userSpaceOnUse">
+<path d="M0 66V0H86" stroke="#253841" stroke-opacity=".32" stroke-width="1.6"/>
+<g fill="#293941" opacity=".48"><circle cx="15" cy="14" r="1.6"/><circle cx="71" cy="14" r="1.6"/><circle cx="15" cy="52" r="1.6"/><circle cx="71" cy="52" r="1.6"/></g>
+</pattern>
+<pattern id="glass" width="29" height="70" patternUnits="userSpaceOnUse">
+<rect width="29" height="70" fill="url(#recess)"/><path d="M1 0v70" stroke="#71919a" stroke-width="2"/><path d="M3 0v70" stroke="#142d37" stroke-width="3"/>
+</pattern>
+<pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="white" opacity=".4"/></pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="level"><rect width="490" height="66" fill="url(#glass)"/><path d="M0 0H490V18H0Z" fill="#031f2e" opacity=".68"/><rect y="66" width="490" height="66" fill="url(#sun)"/><rect y="66" width="490" height="66" fill="url(#form)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v740H0z"/><path fill="url(#grid)" d="M0 0h640v740H0z"/>
+<g transform="matrix(1 -.41 0 1 -100 440)">
+<rect width="490" height="630" fill="url(#sun)"/><rect width="490" height="630" fill="url(#form)"/>
+<use href="#level" y="132"/><use href="#level" y="264"/><use href="#level" y="396"/><use href="#level" y="528"/>
+<path d="M0 0h490v6H0z" fill="#fff4d7"/>
+</g>
+<g transform="matrix(1 .59 0 1 390 239)">
+<rect width="280" height="580" fill="url(#side)"/><rect width="280" height="580" fill="url(#form)"/>
+<rect x="172" width="46" height="580" fill="url(#glass)"/><path d="M172 0h13v580h-13z" fill="#102e3c"/>
+</g>
+<g transform="matrix(1 -.41 0 1 -85 625)"><rect width="295" height="370" fill="url(#sun)"/><rect width="295" height="370" fill="url(#form)"/><path fill="url(#recess)" d="M0 132h210v234H0z"/></g>
+<g transform="matrix(1 .58 0 1 210 504)"><rect width="470" height="286" fill="url(#side)"/><rect width="470" height="286" fill="url(#form)"/></g>
+<path d="M315 288l-8 9 2 6-13 10 2 6-7 6 3 7-16 17-4 14m23-45 -10 3-12-6-12 3m29 14 5 8 -1 8" stroke="#4d4e49" stroke-width="2"/>
+<rect width="640" height="740" filter="url(#grain)" opacity=".24" style="mix-blend-mode:multiply"/>
+<g transform="translate(243 270)">
+<rect width="100" height="110" fill="#f7ae29" opacity=".1"/>
+<path d="M0 21V0h21M79 0h21v21m0 68v21H79M21 110H0V89" stroke="#eb8e18" stroke-width="4"/>
+<path d="M100 55h70l45-47h58" stroke="#ffb43b" stroke-width="2"/>
+<circle cx="100" cy="55" r="4" fill="#ffb43b"/>
+<rect x="218" y="-10" width="111" height="35" rx="5" fill="#143746"/>
+<text x="234" y="13" fill="#fff" font-family="Consolas,monospace" font-size="16">01  Crack</text>
+</g>
+</svg>
