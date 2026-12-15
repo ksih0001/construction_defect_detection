@@ -1,6 +1,6 @@
 # RC1841 concrete defect segmentation
 
-[`rc1841_m_spalling.pt`](rc1841_m_spalling.pt) is a YOLO26m-seg checkpoint for three concrete surface defects. The earlier `YOLO26_GCP_E12` training snapshot is independent of this model.
+[`rc1841_m_spalling.pt`](rc1841_m_spalling.pt) is a YOLO26m-seg checkpoint for three concrete surface defects. Training began with the best checkpoint from a 50-epoch, crack-only YOLO26m-seg run. The three-class training run used a new output configuration and restarted at epoch 1.
 
 | ID | Weight label | Inspection UI label | Test mask AP50 |
 | --- | --- | --- | ---: |

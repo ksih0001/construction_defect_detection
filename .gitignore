@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+*.cache
+
+# Keep trained YOLO weights in one place.
+/backend/models/*.pt
+!/backend/models/rc1841_m_spalling.pt
+/code/Yolo/**/*.pt
+/code/Yolo/crack_ft/*_log.txt
+/code/Yolo/crack_ft/runs/*/*.jpg
+/code/Yolo/yolov8_crack_detection/test_out*/
+/YOLO26_GCP_E12/

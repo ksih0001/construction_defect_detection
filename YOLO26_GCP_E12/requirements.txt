@@ -1,4 +1,0 @@
-ultralytics==8.4.231
-pi-heif==1.4.0
-PyYAML
-tqdm
