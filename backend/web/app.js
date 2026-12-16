@@ -252,7 +252,7 @@ function records(){
       '<div class="chips">'+j.labels.map(l=>'<span class="chip '+l.toLowerCase()+'">'+label(l)+'</span>').join('')+'</div>':'<strong>'+summary(j)+'</strong>')+
       (modeName(j.mode)?'<p>'+modeName(j.mode)+'</p>':'')+'</div>'+
     '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details')+icon('arrow'),'soft')+(j.state==='done'?download(j,'secondary'):'')+
-    '<button type="button" data-act="del-'+j.id+'" class="ghost danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
+    '<button type="button" data-act="del-'+j.id+'" class="secondary danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
     '<div class="panel empty">'+icon('clock')+'<p>'+t('暂无符合条件的记录','No matching inspections')+'</p>'+btn('new',createText(),'primary')+'</div>';
 }
 document.addEventListener('click',async e=>{
@@ -261,6 +261,9 @@ document.addEventListener('click',async e=>{
     e.preventDefault();
     if(link.ariaBusy==='true')return;
     link.ariaBusy='true';
+    // Show progress on the button itself: generating → downloaded → back to normal.
+    const label=link.innerHTML;let ok=false;
+    link.innerHTML='<span class="spinner" aria-hidden="true"></span>'+t('正在生成…','Preparing…');
     try{
       const response=await fetch(link.href);
       if(response.status===401)reset();
@@ -270,8 +273,11 @@ document.addEventListener('click',async e=>{
       file.download=link.download||response.headers.get('content-disposition')?.split('"')[1]||'inspection.pdf';
       file.click();
       setTimeout(()=>URL.revokeObjectURL(file.href),60000);
+      ok=true;
     }catch(err){notify(reason(err.message))}
-    finally{link.ariaBusy='false'}
+    link.ariaBusy='false';
+    if(ok){link.classList.add('done');link.innerHTML=icon('check')+t('已下载','Downloaded')}
+    setTimeout(()=>{link.classList.remove('done');link.innerHTML=label},ok?1600:0);
     return;
   }
   const b=e.target.closest('button');

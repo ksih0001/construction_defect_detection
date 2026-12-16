@@ -62,7 +62,7 @@ input:focus{outline:3px solid #b9e0d8;border-color:var(--teal)}
 .primary,a.primary{background:var(--teal);color:#fff}
 .primary:hover,a.primary:hover{background:var(--teal-dark)}
 .secondary,a.button.secondary{border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.secondary:hover{background:var(--soft);color:var(--teal);border-color:#b7d8d0}
+.secondary:hover,a.button.secondary:hover,a.button.secondary:focus-visible{background:#d9efe9;color:var(--teal-dark);border-color:var(--teal)}
 form .primary{width:100%;margin-top:24px;min-height:48px;font-size:16px}
 small{justify-content:center;font-size:13px;color:var(--muted);margin-top:16px;gap:6px;text-align:center}
 small svg{width:15px}
@@ -127,9 +127,14 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
 .record .actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .record .actions svg{width:17px;height:17px}
 .soft{background:var(--soft);color:var(--teal);min-height:44px;padding:10px 16px;font-size:15px}
-.soft:hover{background:#d2ebe4}
-.ghost{min-height:44px;padding:10px 12px;border:1px solid transparent;background:none;color:var(--sub);font-size:15px}
-.ghost.danger:hover,.ghost.danger:focus-visible{background:#fbecea;border-color:#ecc9c1;color:#a3341f}
+.soft{border:1px solid transparent}
+.soft:hover,.soft:focus-visible{background:#cfe9e2;color:var(--teal-dark);border-color:var(--teal)}
+.soft:not(:disabled):active{background:#bfe0d7}
+/* History row: three buttons share one look; hover tints teal, delete tints red */
+.record .actions .secondary{min-height:44px;padding:10px 16px;font-size:15px}
+.secondary.danger:hover,.secondary.danger:focus-visible{background:#fbecea;color:#a3341f;border-color:#d98b7c}
+button.secondary:not(:disabled):active{background:#d2ebe4;color:var(--teal-dark);border-color:var(--teal)}
+button.secondary.danger:not(:disabled):active{background:#f6d9d4;color:#86291a;border-color:#c4705f}
 .record .chips{padding:0}
 .chip:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
 .chip.crack{background:#e3f3ef;color:#08675d}
@@ -178,3 +183,14 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
   .person{max-width:80px}
   .brand img{height:28px}
 }
+
+/* Press and progress feedback for buttons and download links */
+button:not(:disabled):active,a.button:active{transform:scale(.97)}
+button,a.button{transition:background .15s,color .15s,border-color .15s,transform .08s}
+a.button.secondary:active{background:#d2ebe4;color:var(--teal-dark);border-color:var(--teal)}
+a.button[aria-busy="true"]{background:var(--soft);color:var(--teal);border-color:#b7d8d0;cursor:progress}
+a.button.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+a.button.primary[aria-busy="true"]{background:var(--teal-dark);color:#fff}
+.spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spinner{animation-duration:2s}button:active,a.button:active{transform:none}}
