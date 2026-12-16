@@ -36,8 +36,7 @@ REASONS = {
 }
 MODE_TEXT = {
     "rules": "Experimental rules  /  Scores are not probabilities",
-    "yolo": "Custom YOLO  /  Model confidence",
-    "hybrid": "Crack: YOLO model  /  Spalling & corrosion: experimental rules",
+    "hybrid": "Crack: YOLO26 model  /  Spalling & corrosion: experimental rules",
 }
 
 
@@ -75,7 +74,8 @@ def make_report(db, job, user, output):
         text(436, 797, "REF   " + job["id"][:8].upper(), 10, "#bfe4e6", True)
         text(40, 733, date, 10, MUTED)
         text(230, 733, user, 10, MUTED, width=321)
-        text(40, 711, MODE_TEXT.get(mode, MODE_TEXT["hybrid"]), 10, TEAL, True)
+        if mode in MODE_TEXT:  # only the fallback modes are labelled
+            text(40, 711, MODE_TEXT[mode], 10, TEAL, True)
 
     def footer():
         box(40, 78, 515, 1, "#c1d2d9")

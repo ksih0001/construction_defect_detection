@@ -106,7 +106,7 @@
           g.fillStyle = 'rgba(244,166,52,.62)'; poly(g, d.pts, map, true); g.fill();
         } else {
           const [cx, cy] = map(d.ellipse);
-          g.fillStyle = 'rgba(205,72,48,.58)';
+          g.fillStyle = 'rgba(139,60,196,.55)';
           g.beginPath(); g.ellipse(cx, cy, d.ellipse[2] * s, d.ellipse[3] * s, -0.5, 0, TAU); g.fill();
         }
       }

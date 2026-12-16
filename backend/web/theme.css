@@ -61,7 +61,7 @@ input:focus{outline:3px solid #b9e0d8;border-color:var(--teal)}
 .primary,.secondary,a.button{font-size:15px;min-height:44px;padding:10px 18px}
 .primary,a.primary{background:var(--teal);color:#fff}
 .primary:hover,a.primary:hover{background:var(--teal-dark)}
-.secondary{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.secondary,a.button.secondary{border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .secondary:hover{background:var(--soft);color:var(--teal);border-color:#b7d8d0}
 form .primary{width:100%;margin-top:24px;min-height:48px;font-size:16px}
 small{justify-content:center;font-size:13px;color:var(--muted);margin-top:16px;gap:6px;text-align:center}
@@ -124,11 +124,19 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
 .tools p{margin:0;font-size:14px;color:var(--muted)}
 .record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:20px;padding:18px 24px;margin:10px 0;align-items:center}
 .record p{margin:3px 0 0}
-.record .actions{flex-wrap:wrap;justify-content:flex-end}
+.record .actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.record .actions svg{width:17px;height:17px}
+.soft{background:var(--soft);color:var(--teal);min-height:44px;padding:10px 16px;font-size:15px}
+.soft:hover{background:#d2ebe4}
+.icon-only{width:44px;height:44px;padding:0;border:1px solid transparent;color:var(--muted)}
+.icon-only.danger:hover,.icon-only.danger:focus-visible{background:#fbecea;border-color:#ecc9c1;color:#a3341f}
+.record .chips{padding:0}
+.chip:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.chip.crack{background:#e3f3ef;color:#08675d}
+.chip.spalling{background:#fdf1dc;color:#8a5a10}
+.chip.corrosion{background:#f1e8f8;color:#7a35ad}
 .empty svg{width:32px;height:32px;color:var(--muted)}
 .empty p{margin:12px 0 20px}
-.secondary.danger{color:#a3341f;border-color:#ecc9c1}
-.secondary.danger:hover{background:#fbecea;color:#86291a}
 #notice{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#8a3826;color:#fff;box-shadow:0 5px 20px #14283129;border-radius:10px;padding:14px 22px;width:max-content;max-width:90%;z-index:10}
 
 @media(max-width:980px){

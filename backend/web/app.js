@@ -25,7 +25,8 @@ const paths = {
 };
 const icon = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
 const label = name => t({Crack:'裂缝',Spalling:'剥落',Corrosion:'锈蚀'}[name],name);
-const modeName = m => m==='rules' ? t('规则演示','Rule-based demo') : t('YOLO 模型','YOLO model');
+// Only the fallback modes are labelled; the normal YOLO26 mode needs no badge.
+const modeName = m => m==='rules' ? t('规则演示','Rule-based demo') : m==='hybrid' ? t('部分为规则演示','Partly rule-based') : '';
 const size = n => n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
 const count = n => t(n+' 张照片',n+' photo'+(n===1?'':'s'));
 const date = job => new Date(job.created*1000).toLocaleString(en?'en-GB':'zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -130,7 +131,7 @@ function authPage(){
   };
 }
 function intro(title,m){
-  return '<div class="heading"><h1>'+title+'</h1>'+(m?'<span class="mode">'+modeName(m)+'</span>':'')+'</div>';
+  return '<div class="heading"><h1>'+title+'</h1>'+(modeName(m)?'<span class="mode">'+modeName(m)+'</span>':'')+'</div>';
 }
 function caution(m){
   return '<p class="caution">'+icon('info')+(m==='rules'?
@@ -214,7 +215,7 @@ function resultsPage(){
     '<div class="gallery">'+j.photos.map((p,i)=>'<button class="tile" data-photo="'+i+'">'+
       (['ok','blur'].includes(p.status)?'<img loading="lazy" src="'+photoUrl(p)+'" alt="">':'<div class="placeholder">'+icon('photo')+'</div>')+
       '<b>'+esc(p.name)+'</b>'+(p.status==='ok'?'<span class="chips">'+(p.findings.length?
-        Object.entries(p.findings.reduce((m,f)=>(m[f.label]=(m[f.label]||0)+1,m),{})).map(([k,n])=>'<span class="chip">'+label(k)+(n>1?' ×'+n:'')+'</span>').join(''):
+        Object.entries(p.findings.reduce((m,f)=>(m[f.label]=(m[f.label]||0)+1,m),{})).map(([k,n])=>'<span class="chip '+k.toLowerCase()+'">'+label(k)+(n>1?' ×'+n:'')+'</span>').join(''):
         '<span class="chip none">'+t('未标出','None flagged')+'</span>')+'</span>':'<span class="skip">'+reason(p.status)+'</span>')+'</button>').join('')+'</div></section>'+caution(j.mode);
 }
 function viewer(i){
@@ -247,9 +248,11 @@ function records(){
   const list=logs.filter(j=>!filter||j.labels.includes(filter));
   if(ascending)list.reverse();
   $('#records').innerHTML=list.map(j=>'<div class="record"><div><strong>'+date(j)+'</strong><p>'+count(j.total)+' · '+size(j.size)+'</p></div>'+
-    '<div><strong>'+(j.state==='done'?summary(j):t('分析中','Analyzing'))+'</strong><p>'+modeName(j.mode)+'</p></div>'+
-    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details'),'secondary')+(j.state==='done'?download(j,'secondary'):'')+
-    '<button type="button" data-act="del-'+j.id+'" class="secondary danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
+    '<div>'+(j.state!=='done'?'<strong>'+t('分析中','Analyzing')+'</strong>':j.labels.length?
+      '<div class="chips">'+j.labels.map(l=>'<span class="chip '+l.toLowerCase()+'">'+label(l)+'</span>').join('')+'</div>':'<strong>'+summary(j)+'</strong>')+
+      (modeName(j.mode)?'<p>'+modeName(j.mode)+'</p>':'')+'</div>'+
+    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details')+icon('arrow'),'soft')+(j.state==='done'?download(j,'secondary'):'')+
+    '<button type="button" data-act="del-'+j.id+'" class="icon-only danger" title="'+t('删除记录','Delete inspection')+'" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+'</button></div></div>').join('')||
     '<div class="panel empty">'+icon('clock')+'<p>'+t('暂无符合条件的记录','No matching inspections')+'</p>'+btn('new',createText(),'primary')+'</div>';
 }
 document.addEventListener('click',async e=>{
