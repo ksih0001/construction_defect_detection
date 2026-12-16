@@ -19,7 +19,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from config import detect_mode, model_path
 
@@ -34,6 +34,7 @@ ALIASES = {
     "crack": "Crack", "cracks": "Crack", "cracked": "Crack",
     "spall": "Spalling", "spalling": "Spalling",
     "corrosion": "Corrosion", "rust": "Corrosion", "rusts": "Corrosion",
+    "rebar_corrosion": "Corrosion",
 }
 
 
@@ -129,6 +130,17 @@ def rule_candidates(img, labels=LABELS):
     return merged[:12]
 
 
+def unletterbox(mask, shape):
+    """Undo YOLO's letterbox: crop the padding off a model-size mask (0..1 floats)."""
+    mh, mw = mask.shape
+    h, w = shape
+    gain = min(mh / h, mw / w)
+    pad_x, pad_y = (mw - w * gain) / 2, (mh - h * gain) / 2
+    top, left = int(round(pad_y - 0.1)), int(round(pad_x - 0.1))
+    bottom, right = mh - int(round(pad_y + 0.1)), mw - int(round(pad_x + 0.1))
+    return mask[top:bottom, left:right]
+
+
 class Detector:
     def __init__(self, weights=None, mode=None):
         requested = (mode if mode is not None else detect_mode()).strip().lower()
@@ -161,7 +173,12 @@ class Detector:
             )
 
         if requested == "auto":
-            self.mode = "hybrid" if self.model else "rules"
+            if not self.model:
+                self.mode = "rules"
+            elif set(LABELS) <= set(self.classes.values()):
+                self.mode = "yolo"  # the model covers every class; no rules needed
+            else:
+                self.mode = "hybrid"
         elif requested == "rules":
             self.mode = "rules"
         else:
@@ -178,7 +195,7 @@ class Detector:
         return {
             "mode": self.mode,
             "model": str(self._model_path) if self.model else None,
-            "classes": sorted(set(self.classes.values())),
+            "classes": sorted({name for name in self.classes.values() if name}),
             "rule_classes": list(self.rule_labels),
         }
 
@@ -189,16 +206,24 @@ class Detector:
             source=image, conf=CONFIDENCE, max_det=MAX_DETECTIONS, verbose=False
         )[0]
         scale_x, scale_y = view.width / image.width, view.height / image.height
+        # Segmentation weights (e.g. YOLO26n-seg) also return a pixel mask per box.
+        masks = [None] * len(result.boxes)
+        if getattr(result, "masks", None) is not None:
+            data = result.masks.data.cpu().numpy()
+            masks = [unletterbox(m, result.orig_shape) for m in data]
         found = []
-        for box in result.boxes:
+        for box, mask in zip(result.boxes, masks):
             label = self.classes.get(int(box.cls.item()))
             if not label:
                 continue
             x1, y1, x2, y2 = box.xyxy[0].tolist()
+            if mask is not None:
+                mask = Image.fromarray((mask > 0.5).astype(np.uint8) * 255).resize(view.size)
             found.append({
                 "label": label,
                 "score": float(box.conf.item()),
                 "box": (x1 * scale_x, y1 * scale_y, x2 * scale_x, y2 * scale_y),
+                "mask": mask,
                 "source": "model",
             })
         return found
@@ -219,7 +244,8 @@ class Detector:
         gray = np.asarray(view.convert("L"), dtype=np.int16)
         laplace = (4 * gray[1:-1, 1:-1] - gray[:-2, 1:-1] - gray[2:, 1:-1]
                    - gray[1:-1, :-2] - gray[1:-1, 2:])
-        status = "blur" if laplace.var() < 12 else "ok"
+        # Smooth but sharp concrete (e.g. CUBIT tiles) scores ~5; a real out-of-focus photo ~2.
+        status = "blur" if laplace.var() < 3 else "ok"
 
         candidates = []
         if status == "ok":
@@ -228,6 +254,16 @@ class Detector:
                 for label, score, box in rule_candidates(view, self.rule_labels):
                     candidates.append({"label": label, "score": score, "box": box,
                                        "source": "rules"})
+
+        masked = [item for item in candidates if item.get("mask") is not None]
+        if masked:
+            # Semi-transparent colour over every segmented pixel.
+            view = view.convert("RGBA")
+            for item in masked:
+                rgb = ImageColor.getrgb(COLORS[item["label"]])
+                fill = Image.new("RGBA", view.size, rgb + (255,))
+                view.paste(Image.blend(view, fill, 0.55), mask=item["mask"])
+            view = view.convert("RGB")
 
         draw = ImageDraw.Draw(view)
         font = ImageFont.load_default(size=16)
@@ -239,7 +275,7 @@ class Detector:
             findings.append({"label": label, "score": round(score, 4), "box": rect,
                              "source": item["source"]})
             color = COLORS[label]
-            draw.rectangle((x1, y1, x2, y2), outline=color, width=3)
+            draw.rectangle((x1, y1, x2, y2), outline=color, width=1 if item.get("mask") is not None else 3)
             tag = f"{number} {label}"
             tag_width = draw.textlength(tag, font=font) + 12
             left, top = max(0, min(x1, view.width - tag_width)), max(0, y1 - 24)

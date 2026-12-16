@@ -39,9 +39,12 @@ def model_path():
     if value:
         path = Path(value).expanduser()
         return path if path.is_absolute() else ROOT / path
-    bundled = ROOT / "models" / "best.pt"
-    if bundled.is_file():
-        return bundled
+    # Prefer the three-class YOLO26m-seg weight, then the crack-only seg weight,
+    # then the older crack detector.
+    for name in ("rc1841_m_spalling.pt", "crack_seg.pt", "best.pt"):
+        bundled = ROOT / "models" / name
+        if bundled.is_file():
+            return bundled
     return REPO_MODEL
 
 

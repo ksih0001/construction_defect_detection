@@ -21,6 +21,20 @@ Windows：`run.cmd`（或用 `py -3.12 -m venv .venv` 手动建环境后运行 `
 
 不装也没关系：默认 `auto` 会自动退回 `rules`，界面和报告都能正常跑。
 
+## 换成最新的模型
+
+当前用的是 **YOLO26m-seg 三类别模型**（`models/rc1841_m_spalling.pt`，来自 `YOLO26` 分支，crack / rebar_corrosion / spalling，详见 `models/README.md`）。三类都由模型检测，`auto` 会自动切到 `yolo` 模式，不再用颜色规则。启动时按 `rc1841_m_spalling.pt` → `crack_seg.pt` → `best.pt` 的顺序找权重。有新权重时：
+
+1. 用同样的文件名覆盖 `backend/models/rc1841_m_spalling.pt`
+2. 重启后端（Ctrl+C 后重新运行 `./run.sh`）。模型只在启动时加载一次
+3. 打开 `http://127.0.0.1:8765/api/detector` 确认 `model` 路径和 `classes`
+
+也可以不覆盖，直接指定路径：`./run.sh --model /path/to/best.pt`。
+
+- 分割模型（`-seg`）会在结果图上画半透明 mask，检测模型只画框，两种都支持
+- 训练中途保存的 `last.pt` / `best.pt` 也能直接用（文件会大一些）
+- 如果新模型是三类别（crack / spalling / corrosion），hybrid 模式会自动全部交给模型，不再用颜色规则
+
 ## 检测模式
 
 仓库里的权重（`code/Yolo/yolov8_crack_detection/best.pt` 等，压缩包里已复制到 `backend/models/best.pt`）都是**单类别 `crack`** 模型，而前端支持裂缝 / 剥落 / 锈蚀三类。因此提供三种模式：
