@@ -1,6 +1,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const main = $('main'), modal = $('dialog');
+const askedLang = new URLSearchParams(location.search).get('lang');
+if (askedLang === 'en' || askedLang === 'zh') localStorage.setItem('lang', askedLang);
 let en = localStorage.getItem('lang') === 'en';
 const t = (cn, english) => en ? english : cn;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +19,9 @@ const paths = {
   info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 16v-5m0-3v.1',
   lang:'M3 5h11M8 3v2m3 0c0 5-4 10-8 12m2-9c1 3 3 5 6 7m1 6 5-13 5 13m-8-4h6',
   lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
-  trash:'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3'
+  trash:'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12m13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  eyeOff:'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2'
 };
 const icon = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
 const label = name => t({Crack:'裂缝',Spalling:'剥落',Corrosion:'锈蚀'}[name],name);
@@ -62,14 +66,14 @@ async function api(path, data) {
 const btn=(a,html,cls='')=>'<button type="button" data-act="'+a+'" class="'+cls+'">'+html+'</button>';
 const createText=()=>t('新建检测','New inspection');
 const historyText=()=>t('历史记录','Log history');
-const download=job=>'<a class="button primary" href="/api/jobs/'+job.id+'/report" download>'+icon('down')+t('下载报告','Download report')+'</a>';
+const download=(job,cls='primary')=>'<a class="button '+cls+'" href="/api/jobs/'+job.id+'/report" download>'+icon('down')+t('下载报告','Download report')+'</a>';
 function header(){
   document.documentElement.lang=en?'en':'zh-CN';
   $('header').innerHTML='<div class="top"><div class="brand"><img src="/detecta.svg" alt="Detecta"></div>'+
     (user.name?'<nav>'+btn('new',icon('add')+createText(),screen==='history'?'':'active')+
     btn('history',icon('clock')+historyText(),screen==='history'?'active':'')+'</nav>':'')+
     '<div class="right">'+btn('language',icon('lang')+t('EN','中文'),'plain')+
-    (user.name?'<span class="person">'+icon('user')+esc(user.name)+'</span>'+btn('logout',icon('logout')+t('退出','Log out'),'plain'):'')+'</div></div>';
+    (user.name?'<span class="person" title="'+esc(user.name)+'">'+icon('user')+'<span>'+esc(user.name)+'</span></span>'+btn('logout',icon('logout')+'<span class="txt">'+t('退出','Log out')+'</span>','plain'):'')+'</div></div>';
   $('header').inert=busy;
 }
 function reset(){
@@ -88,25 +92,40 @@ function show(next){
 }
 function authPage(){
   const sign=t('登录','Sign in'), create=t('创建账号','Create account');
-  const field=(name,title,type='text',auto=name,min=1,max=64)=>'<label>'+title+
-    '<input name="'+name+'" required type="'+type+'" autocomplete="'+auto+'" minlength="'+min+'" maxlength="'+max+'"></label>';
-  main.innerHTML='<div class="entry"><section class="hero"><img class="hero-logo" src="/detecta.svg" alt="Detecta">'+
-    '<h1>'+t('混凝土表面检测','Concrete inspection')+'</h1><p>'+t('裂缝 · 剥落 · 锈蚀','Cracks · Spalling · Corrosion')+'</p></section>'+
-    '<section class="access"><form><h2>'+(signup?create:t('欢迎回来','Welcome back'))+'</h2>'+
-    '<div class="tabs">'+btn('loginTab',sign,signup?'':'current')+btn('registerTab',create,signup?'current':'')+'</div>'+
+  const field=(name,title,type='text',auto=name,min=1,max=64)=>{
+    const input='<input id="f-'+name+'" name="'+name+'" required type="'+type+'" autocomplete="'+auto+'" minlength="'+min+'" maxlength="'+max+'">';
+    return '<label for="f-'+name+'">'+title+'</label>'+(type==='password'?
+      '<span class="pw">'+input+'<button type="button" data-act="peek" aria-pressed="false" aria-label="'+t('显示密码','Show password')+'">'+icon('eye')+'</button></span>':input);
+  };
+  main.innerHTML='<div class="entry"><section class="intro">'+
+    '<h1>'+t('AI 混凝土表面检测','AI-Powered <br>Concrete Inspection')+'</h1>'+
+    '<p class="lead">'+t('上传现场照片，查看疑似裂缝、剥落和钢筋锈蚀的位置。','Upload site photos to identify possible cracks, spalling and corrosion.')+'</p>'+
+    '<figure class="scene"><img src="/facade.svg" alt=""><span class="tag" aria-hidden="true">01 '+t('裂缝','Crack')+'</span>'+
+    '<span class="tag t2" aria-hidden="true">02 '+t('剥落','Spalling')+'</span><span class="tag t3" aria-hidden="true">03 '+t('锈蚀','Corrosion')+'</span></figure></section>'+
+    '<section class="access"><form novalidate><h2>'+(signup?create:t('欢迎回来','Welcome back'))+'</h2>'+
+    '<div class="tabs" role="group">'+btn('loginTab',sign,signup?'':'current')+btn('registerTab',create,signup?'current':'')+'</div>'+
     (signup?field('fullname',t('姓名','Full name'),'text','name',1,60):'')+
     field('username',t('用户名','Username'),'text','username',2)+
     field('password',t('密码','Password')+(signup?t('（至少 8 位）',' (8+ characters)'):''),'password',signup?'new-password':'current-password',8,128)+
     (signup?field('confirm',t('确认密码','Confirm password'),'password','new-password',8,128):'')+
+    '<p class="error" role="alert" hidden></p>'+
     '<button type="submit" class="primary">'+(signup?create:t('登录工作台','Sign in to dashboard'))+icon('arrow')+'</button>'+
-    '<small>'+icon('lock')+t('账号和检测数据保存在本机','Accounts and inspection data stay on this device')+'</small></form></section></div>';
-  $('form').onsubmit=async e=>{
+    '<small>'+icon('lock')+t('检测记录最多保留 7 天，之后自动删除','Inspections are deleted automatically after 7 days')+'</small></form></section></div>';
+  const form=$('form'), error=form.querySelector('.error'), submit=form.querySelector('[type=submit]');
+  const fail=msg=>{error.textContent=msg;error.hidden=false};
+  form.onsubmit=async e=>{
     e.preventDefault();
-    const form=e.currentTarget, data=Object.fromEntries(new FormData(form));
-    if(signup&&data.password!==data.confirm)return notify(reason('mismatch'));
-    form.inert=true;
+    if(form.ariaBusy==='true')return;
+    error.hidden=true;
+    const data=Object.fromEntries(new FormData(form));
+    const bad=[...form.elements].find(el=>el.name&&!el.checkValidity());
+    if(bad){bad.focus();return fail(reason('fields'))}
+    if(signup&&data.password!==data.confirm){form.elements.confirm.focus();return fail(reason('mismatch'))}
+    const label=submit.innerHTML;
+    form.ariaBusy='true'; submit.disabled=true;
+    submit.textContent=signup?t('正在创建…','Creating account…'):t('正在登录…','Signing in…');
     try{user=await api(signup?'register':'login',data); show('new')}
-    catch(err){form.inert=false;notify(reason(err.message))}
+    catch(err){form.ariaBusy='false';submit.disabled=false;submit.innerHTML=label;fail(reason(err.message))}
   };
 }
 function intro(title,m){
@@ -141,16 +160,17 @@ function addFiles(list){
 function picks(){
   urls.forEach(URL.revokeObjectURL);
   urls=[];
+  $('#drop').classList.toggle('compact',selected.length>0);
   if(!selected.length){
     $('#picks').innerHTML='<div class="sample">'+icon('photo')+t('没有照片？','No photos yet?')+btn('sample',t('试用 3 张合成样图','Try 3 synthetic samples'),'link')+'</div>';
     return;
   }
   const total=selected.reduce((n,f)=>n+f.size,0);
-  $('#picks').innerHTML='<div class="line"><strong>'+count(selected.length)+' · '+size(total)+'</strong>'+btn('clear',t('清空','Clear'),'plain')+'</div>'+
+  $('#picks').innerHTML='<div class="picked"><div class="line"><strong>'+count(selected.length)+' · '+size(total)+'</strong>'+btn('clear',t('清空','Clear'),'plain')+'</div>'+
     '<div class="thumbs">'+selected.map((f,i)=>{
       const url=URL.createObjectURL(f); urls.push(url);
       return '<div><img loading="lazy" alt="'+esc(f.name)+'" src="'+url+'"><button type="button" aria-label="'+esc(t('移除 ','Remove ')+f.name)+'" data-remove="'+i+'">'+icon('close')+'</button></div>'
-    }).join('')+'</div><div class="end">'+btn('start',t('开始分析','Start analysis')+icon('arrow'),'primary')+'</div>';
+    }).join('')+'</div><div class="end">'+btn('start',t('开始分析','Start analysis')+icon('arrow'),'primary')+'</div></div>';
 }
 function progressPage(){
   main.innerHTML='<section class="panel waiting"><div class="symbol">'+icon('logo')+'</div><h2 id="stage"></h2><progress></progress><p id="fraction"></p></section>';
@@ -192,7 +212,9 @@ function resultsPage(){
     '<div class="actions">'+btn('new',createText(),'secondary')+download(j)+'</div></div>'+
     '<div class="gallery">'+j.photos.map((p,i)=>'<button class="tile" data-photo="'+i+'">'+
       (['ok','blur'].includes(p.status)?'<img loading="lazy" src="'+photoUrl(p)+'" alt="">':'<div class="placeholder">'+icon('photo')+'</div>')+
-      '<b>'+esc(p.name)+'</b><span>'+(p.status==='ok'?t('查看标注','View annotations')+' · '+p.findings.length:reason(p.status))+'</span></button>').join('')+'</div></section>'+caution(j.mode);
+      '<b>'+esc(p.name)+'</b>'+(p.status==='ok'?'<span class="chips">'+(p.findings.length?
+        Object.entries(p.findings.reduce((m,f)=>(m[f.label]=(m[f.label]||0)+1,m),{})).map(([k,n])=>'<span class="chip">'+label(k)+(n>1?' ×'+n:'')+'</span>').join(''):
+        '<span class="chip none">'+t('未标出','None flagged')+'</span>')+'</span>':'<span class="skip">'+reason(p.status)+'</span>')+'</button>').join('')+'</div></section>'+caution(j.mode);
 }
 function viewer(i){
   focusIndex=i;
@@ -219,11 +241,13 @@ function historyPage(){
   records();
 }
 function records(){
+  if(logs===null){$('#records').innerHTML='<div class="panel empty" aria-busy="true"><p>'+t('正在加载记录…','Loading inspections…')+'</p></div>';return}
+  if(logs===false){$('#records').innerHTML='<div class="panel empty">'+icon('info')+'<p>'+t('无法加载记录，请检查网络后重试。','Could not load inspections. Check your connection and retry.')+'</p>'+btn('history',t('重试','Retry'),'primary')+'</div>';return}
   const list=logs.filter(j=>!filter||j.labels.includes(filter));
   if(ascending)list.reverse();
   $('#records').innerHTML=list.map(j=>'<div class="record"><div><strong>'+date(j)+'</strong><p>'+count(j.total)+' · '+size(j.size)+'</p></div>'+
     '<div><strong>'+(j.state==='done'?summary(j):t('分析中','Analyzing'))+'</strong><p>'+modeName(j.mode)+'</p></div>'+
-    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details'),'secondary')+(j.state==='done'?download(j):'')+
+    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details'),'secondary')+(j.state==='done'?download(j,'secondary'):'')+
     '<button type="button" data-act="del-'+j.id+'" class="secondary danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
     '<div class="panel empty">'+icon('clock')+'<p>'+t('暂无符合条件的记录','No matching inspections')+'</p>'+btn('new',createText(),'primary')+'</div>';
 }
@@ -274,7 +298,18 @@ document.addEventListener('click',async e=>{
     }
     if(a==='clear'){selected=[];picks()}
     if(a==='start')await start();
-    if(a==='history'){logs=await api('jobs');filter='';show('history')}
+    if(a==='history'){
+      logs=null;filter='';show('history');
+      try{logs=await api('jobs')}catch(err){logs=false;if(!user.name)return}
+      if(screen==='history')records();
+    }
+    if(a==='peek'){
+      const input=b.previousElementSibling, visible=input.type==='password';
+      input.type=visible?'text':'password';
+      b.setAttribute('aria-pressed',visible);
+      b.ariaLabel=visible?t('隐藏密码','Hide password'):t('显示密码','Show password');
+      b.innerHTML=icon(visible?'eyeOff':'eye');
+    }
     if(a==='sort'){ascending=!ascending;historyPage()}
     if(a?.startsWith('job-'))await openJob(a.slice(4));
     if(a?.startsWith('del-')){
