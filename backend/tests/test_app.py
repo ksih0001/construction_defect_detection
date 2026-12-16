@@ -10,6 +10,7 @@ import time
 import types
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 from PIL import Image
@@ -181,6 +182,12 @@ class InspectionTests(unittest.TestCase):
         job_id = json.loads(body)["id"]
         _, body = call(f"/api/jobs/{job_id}")
         self.assertEqual(json.loads(body)["state"], "uploading")
+        self.assertEqual(call(f"/api/jobs/{job_id}/delete", {})[0], 200)
+        with self.assertRaises(HTTPError) as gone:
+            call(f"/api/jobs/{job_id}")
+        self.assertEqual(gone.exception.code, 404)
+        _, body = call("/api/jobs")
+        self.assertEqual(json.loads(body), [])
 
 
 if __name__ == "__main__":

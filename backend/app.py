@@ -5,7 +5,7 @@ The API contract is intentionally identical to the PCS-S01 front-end:
   POST /api/register  /api/login  /api/logout
   GET  /api/me        /api/jobs   /api/jobs/<id>   /api/jobs/<id>/report
                        /api/jobs/<id>/photo/<photo-id>  /api/detector
-  POST /api/jobs      /api/jobs/<id>/upload?name=<file>
+  POST /api/jobs      /api/jobs/<id>/upload?name=<file>   /api/jobs/<id>/delete
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -33,6 +33,8 @@ PUBLIC = {
     "app.js": "text/javascript; charset=utf-8",
     "theme.css": "text/css; charset=utf-8",
     "facade.svg": "image/svg+xml",
+    "detecta.svg": "image/svg+xml",
+    "detecta-mark.svg": "image/svg+xml",
     "crack.jpg": "image/jpeg",
     "spalling.jpg": "image/jpeg",
     "corrosion.jpg": "image/jpeg",
@@ -149,10 +151,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply({"id": key})
             if not post and not action:
                 return self.reply(store.describe(db, job))
+            if post and action == ["delete"]:
+                # Photos are removed with the job (ON DELETE CASCADE).
+                db.execute("DELETE FROM jobs WHERE id=? AND owner=?", (key, uid))
+                db.commit()
+                return self.reply({})
             if not post and action == ["report"] and job["state"] == "done":
                 with SpooledTemporaryFile(max_size=8 * 1024 ** 2) as stream:
                     make_report(db, store.describe(db, job), user["fullname"], stream)
-                    return self.reply(stream, "application/pdf", download=f"PCS-{key[:8]}.pdf")
+                    return self.reply(stream, "application/pdf", download=f"Detecta-{key[:8]}.pdf")
             if not post and len(action) == 2 and action[0] == "photo":
                 row = db.execute("SELECT preview FROM photos WHERE job=? AND id=?",
                                  (key, action[1])).fetchone()
@@ -206,7 +213,7 @@ def main():
         server = server_at(0, args.mode, args.model, args.web)
 
     url = f"http://127.0.0.1:{server.server_port}"
-    print(f"\nPCS-S01 backend  |  {server.detector.mode}  |  {url}\nPress Ctrl+C to stop.\n",
+    print(f"\nDetecta backend  |  {server.detector.mode}  |  {url}\nPress Ctrl+C to stop.\n",
           flush=True)
     stop = threading.Event()
 

@@ -27,6 +27,7 @@ else:
     pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
 
 NAVY, MUTED, TEAL = "#152f40", "#516878", "#006d68"
+MARK = Path(__file__).resolve().parent / "web" / "detecta-mark-white.png"
 REASONS = {
     "small": "Skipped - image too small",
     "blur": "Skipped - insufficient sharpness or texture",
@@ -69,8 +70,8 @@ def make_report(db, job, user, output):
 
     def header():
         box(0, 760, A4[0], 82, NAVY)
-        box(40, 788, 4, 27, "#54d6c2")
-        text(55, 796, "PCS-S01    /    Surface inspection", 16, "#ffffff", True)
+        canvas.drawImage(str(MARK), 38, 781, width=34, height=34, mask="auto")
+        text(82, 796, "Detecta    /    Surface inspection", 16, "#ffffff", True)
         text(436, 797, "REF   " + job["id"][:8].upper(), 10, "#bfe4e6", True)
         text(40, 733, date, 10, MUTED)
         text(230, 733, user, 10, MUTED, width=321)

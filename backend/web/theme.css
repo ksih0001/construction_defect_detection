@@ -18,6 +18,8 @@ header{background:white;border-bottom:1px solid var(--line)}
 .brand{font-size:22px;font-weight:750;letter-spacing:-.04em;white-space:nowrap}
 .brand b,.symbol{display:grid;place-items:center;background:var(--teal);color:white;width:38px;height:38px;border-radius:10px}
 .brand svg{height:29px;width:29px}
+.brand img{height:40px;width:auto;display:block}
+.hero-logo{height:46px;width:auto;display:block}
 .right{margin-left:auto;gap:17px}
 .person{max-width:165px;overflow:hidden;white-space:nowrap;border-left:1px solid var(--line);padding-left:20px;font-weight:600}
 nav button,.plain{color:var(--sub);padding:10px 14px;font-size:14px}
@@ -111,6 +113,7 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
   .access h2{font-size:23px}
   .auth{min-height:0;padding:24px 0}
   .brand{font-size:18px;gap:7px}
+  .brand img{height:32px}
   .right{gap:2px}
   .person{font-size:12px;padding-left:8px;max-width:85px}
   .person svg{display:none}
@@ -127,3 +130,5 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
   .record p,table{font-size:12px}
   dialog{padding:14px}
 }
+.secondary.danger{color:#b4432f;border-color:#ecc9c1}
+.secondary.danger:hover{background:#fbecea;color:#9a3422}

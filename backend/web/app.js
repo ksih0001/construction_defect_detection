@@ -5,7 +5,7 @@ let en = localStorage.getItem('lang') === 'en';
 const t = (cn, english) => en ? english : cn;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths = {
-  logo:'M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M6 10l6-3 6 3-6 3-6-3m0 4 6 3 6-3',
+  logo:'M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7.5 18v-7.5L12 6l4.5 4.5V18zM12 6v12',
   user:'M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   logout:'M10 4H4v16h6m5-13 5 5-5 5m5-5H9',
   clock:'M3 12a9 9 0 1 0 2-6L3 8m0-5v5h5m4 0v5l3 2',
@@ -16,7 +16,8 @@ const paths = {
   close:'M6 6l12 12M18 6 6 18',check:'M4 13l5 5L20 6',
   info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 16v-5m0-3v.1',
   lang:'M3 5h11M8 3v2m3 0c0 5-4 10-8 12m2-9c1 3 3 5 6 7m1 6 5-13 5 13m-8-4h6',
-  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3'
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  trash:'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3'
 };
 const icon = n => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
 const label = name => t({Crack:'裂缝',Spalling:'剥落',Corrosion:'锈蚀'}[name],name);
@@ -64,7 +65,7 @@ const historyText=()=>t('历史记录','Log history');
 const download=job=>'<a class="button primary" href="/api/jobs/'+job.id+'/report" download>'+icon('down')+t('下载报告','Download report')+'</a>';
 function header(){
   document.documentElement.lang=en?'en':'zh-CN';
-  $('header').innerHTML='<div class="top"><div class="brand"><b>'+icon('logo')+'</b>PCS-S01</div>'+
+  $('header').innerHTML='<div class="top"><div class="brand"><img src="/detecta.svg" alt="Detecta"></div>'+
     (user.name?'<nav>'+btn('new',icon('add')+createText(),screen==='history'?'':'active')+
     btn('history',icon('clock')+historyText(),screen==='history'?'active':'')+'</nav>':'')+
     '<div class="right">'+btn('language',icon('lang')+t('EN','中文'),'plain')+
@@ -89,7 +90,7 @@ function authPage(){
   const sign=t('登录','Sign in'), create=t('创建账号','Create account');
   const field=(name,title,type='text',auto=name,min=1,max=64)=>'<label>'+title+
     '<input name="'+name+'" required type="'+type+'" autocomplete="'+auto+'" minlength="'+min+'" maxlength="'+max+'"></label>';
-  main.innerHTML='<div class="entry"><section class="hero"><div class="eyebrow">PCS-S01 &nbsp; / &nbsp; SURFACE INSPECTION</div>'+
+  main.innerHTML='<div class="entry"><section class="hero"><img class="hero-logo" src="/detecta.svg" alt="Detecta">'+
     '<h1>'+t('混凝土表面检测','Concrete inspection')+'</h1><p>'+t('裂缝 · 剥落 · 锈蚀','Cracks · Spalling · Corrosion')+'</p></section>'+
     '<section class="access"><form><h2>'+(signup?create:t('欢迎回来','Welcome back'))+'</h2>'+
     '<div class="tabs">'+btn('loginTab',sign,signup?'':'current')+btn('registerTab',create,signup?'current':'')+'</div>'+
@@ -204,7 +205,7 @@ function viewer(i){
     p.findings.map((f,n)=>'<tr><td>'+(n+1)+'. '+label(f.label)+'</td><td>'+(rules?f.score.toFixed(2):(100*f.score).toFixed(1)+'%')+'</td><td>'+(f.box[2]-f.box[0])+' × '+(f.box[3]-f.box[1])+' px</td></tr>').join('')+
     '</tbody></table>':'<p>'+t('未标出疑似区域，请人工复核。','No candidates flagged. Review manually.')+'</p>')+
     '<div class="line"><div class="actions">'+btn('prev','‹','secondary')+(i+1)+' / '+result.total+btn('next','›','secondary')+'</div>'+
-    (available?'<a class="button primary" download="PCS-'+result.id.slice(0,8)+'-'+(i+1)+'.jpg" href="'+photoUrl(p)+'">'+icon('down')+t('下载图片','Download image')+'</a>':'')+'</div>';
+    (available?'<a class="button primary" download="Detecta-'+result.id.slice(0,8)+'-'+(i+1)+'.jpg" href="'+photoUrl(p)+'">'+icon('down')+t('下载图片','Download image')+'</a>':'')+'</div>';
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
@@ -222,7 +223,8 @@ function records(){
   if(ascending)list.reverse();
   $('#records').innerHTML=list.map(j=>'<div class="record"><div><strong>'+date(j)+'</strong><p>'+count(j.total)+' · '+size(j.size)+'</p></div>'+
     '<div><strong>'+(j.state==='done'?summary(j):t('分析中','Analyzing'))+'</strong><p>'+modeName(j.mode)+'</p></div>'+
-    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details'),'secondary')+(j.state==='done'?download(j):'')+'</div></div>').join('')||
+    '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details'),'secondary')+(j.state==='done'?download(j):'')+
+    '<button type="button" data-act="del-'+j.id+'" class="secondary danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
     '<div class="panel empty">'+icon('clock')+'<p>'+t('暂无符合条件的记录','No matching inspections')+'</p>'+btn('new',createText(),'primary')+'</div>';
 }
 document.addEventListener('click',async e=>{
@@ -275,6 +277,14 @@ document.addEventListener('click',async e=>{
     if(a==='history'){logs=await api('jobs');filter='';show('history')}
     if(a==='sort'){ascending=!ascending;historyPage()}
     if(a?.startsWith('job-'))await openJob(a.slice(4));
+    if(a?.startsWith('del-')){
+      const id=a.slice(4);
+      if(!confirm(t('删除这条检测记录及其所有照片？此操作无法撤销。','Delete this inspection and all its photos? This cannot be undone.')))return;
+      b.disabled=true;
+      await api('jobs/'+id+'/delete',{});
+      logs=logs.filter(j=>j.id!==id);
+      records();
+    }
     if(a==='close')modal.close();
     if(a==='prev'||a==='next')viewer((focusIndex+result.total+(a==='prev'?-1:1))%result.total);
   }catch(err){notify(reason(err.message));b.disabled=false}
