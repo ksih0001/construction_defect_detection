@@ -67,7 +67,11 @@ async function api(path, data) {
 const btn=(a,html,cls='')=>'<button type="button" data-act="'+a+'" class="'+cls+'">'+html+'</button>';
 const createText=()=>t('新建检测','New inspection');
 const historyText=()=>t('历史记录','Log history');
-const download=(job,cls='primary')=>'<a class="button '+cls+'" href="/api/jobs/'+job.id+'/report" download>'+icon('down')+t('下载报告','Download report')+'</a>';
+// Reports downloaded in this visit keep showing "Downloaded" (clicking again downloads again).
+const downloaded=new Set();
+const download=(job,cls='primary')=>downloaded.has(job.id)?
+  '<a class="button '+cls+' done" href="/api/jobs/'+job.id+'/report" download>'+icon('check')+t('已下载','Downloaded')+'</a>':
+  '<a class="button '+cls+'" href="/api/jobs/'+job.id+'/report" download>'+icon('down')+t('下载报告','Download report')+'</a>';
 function header(){
   document.documentElement.lang=en?'en':'zh-CN';
   $('header').innerHTML='<div class="top"><div class="brand"><img src="/detecta.svg" alt="Detecta"></div>'+
@@ -276,8 +280,9 @@ document.addEventListener('click',async e=>{
       ok=true;
     }catch(err){notify(reason(err.message))}
     link.ariaBusy='false';
-    if(ok){link.classList.add('done');link.innerHTML=icon('check')+t('已下载','Downloaded')}
-    setTimeout(()=>{link.classList.remove('done');link.innerHTML=label},ok?1600:0);
+    const report=link.href.match(/jobs\/([^/]+)\/report$/);
+    if(ok&&report){downloaded.add(report[1]);link.classList.add('done');link.innerHTML=icon('check')+t('已下载','Downloaded')}
+    else link.innerHTML=label;
     return;
   }
   const b=e.target.closest('button');

@@ -188,7 +188,8 @@ button:not(:disabled):active,a.button:active{transform:scale(.97)}
 button,a.button{transition:background .15s,color .15s,border-color .15s,transform .08s}
 a.button.secondary:active{background:#d2ebe4;color:var(--teal-dark);border-color:var(--teal)}
 a.button[aria-busy="true"]{background:var(--soft);color:var(--teal);border-color:#b7d8d0;cursor:progress}
-a.button.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+a.button.done,a.button.secondary.done:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+a.button.secondary.done:hover{background:var(--teal-dark)}
 a.button.primary[aria-busy="true"]{background:var(--teal-dark);color:#fff}
 .spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
