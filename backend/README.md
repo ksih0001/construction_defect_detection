@@ -108,7 +108,7 @@ https://pcs-s01-1058739324017.asia-southeast1.run.app
 更新线上版本：
 
 ```bash
-R=asia-southeast1; IMG=$R-docker.pkg.dev/pcs-s01-demo/web/pcs-s01:v2
+R=asia-southeast1; IMG=$R-docker.pkg.dev/pcs-s01-demo/web/pcs-s01:vN   # 每次换一个新版本号
 docker build --platform linux/amd64 -t $IMG .
 gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://$R-docker.pkg.dev
 docker push $IMG
@@ -117,5 +117,7 @@ gcloud run deploy pcs-s01 --image $IMG --region $R --project pcs-s01-demo
 
 - `PCS_BIND=0.0.0.0` 和 `PORT` 让服务器在容器里对外监听；`PCS_PUBLIC_HOST`（逗号分隔）列出允许的 HTTPS 域名，其他域名一律 403。本机运行方式不变。
 - 服务开了 `--no-cpu-throttling`：照片在后台线程分析，没有它分析会卡住。最多 1 个实例，无人访问时自动关停。
-- 账号和检测记录存在容器里，重启或更新后会清空，仅作演示用途。
+- 数据库用 Litestream 持久化：`start.sh` 启动时先从 Cloud Storage 存储桶 `gs://pcs-s01-demo-db` 恢复 `data/inspections.db`，运行中每秒把改动同步回去（见 `litestream.yml`）。所以更新版本或无人访问关停后，账号和记录都还在；7 天自动清理照旧。
+- 存储桶由环境变量 `LITESTREAM_REPLICA=gcs://pcs-s01-demo-db/inspections.db` 指定，Cloud Run 的默认服务账号有该桶的 `storage.objectAdmin` 权限。不设这个变量时只运行网站本身，本机开发不受影响。
+- 必须保持最多 1 个实例：SQLite 只能有一个写入者。
 - Hugging Face Docker Space 现在需要 PRO 订阅，所以没用。

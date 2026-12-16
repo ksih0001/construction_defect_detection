@@ -1,5 +1,9 @@
-# Hugging Face Spaces (Docker SDK) image for the PCS-S01 inspection website.
+# Container image for the Detecta inspection website (Google Cloud Run).
+FROM litestream/litestream:0.3.13 AS litestream
 FROM python:3.12-slim
+
+# Litestream copies the SQLite database to Cloud Storage; see litestream.yml.
+COPY --from=litestream /usr/local/bin/litestream /usr/local/bin/litestream
 
 # OpenCV (pulled in by Ultralytics) needs these shared libraries.
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
@@ -20,4 +24,4 @@ COPY --chown=user . .
 
 ENV PORT=7860 PCS_BIND=0.0.0.0 PCS_MODE=auto YOLO_CONFIG_DIR=/home/user/.config/Ultralytics
 EXPOSE 7860
-CMD ["python", "app.py", "--no-browser"]
+CMD ["./start.sh"]

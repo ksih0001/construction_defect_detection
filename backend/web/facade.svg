@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 190 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="40 190 600 400" preserveAspectRatio="xMidYMid slice" fill="none">
 <defs>
 <linearGradient id="sky" x2="0.3" y2="1"><stop stop-color="#bedcde"/><stop offset="1" stop-color="#f3f2dc"/></linearGradient>
 <linearGradient id="sun" x2="1" y2=".2"><stop stop-color="#d3cdc0"/><stop offset="1" stop-color="#fff2d8"/></linearGradient>
@@ -42,17 +42,4 @@
 <path d="M452 356l40 22" stroke="#c87a3e" stroke-width="1" stroke-linecap="round"/>
 </g>
 <rect width="640" height="740" filter="url(#grain)" opacity=".24" style="mix-blend-mode:multiply"/>
-<g transform="translate(243 270)">
-<rect width="100" height="110" fill="#f7ae29" opacity=".1"/>
-<path d="M0 21V0h21M79 0h21v21m0 68v21H79M21 110H0V89" stroke="#eb8e18" stroke-width="4"/>
-<path d="M100 55h70l45-47h58" stroke="#ffb43b" stroke-width="2"/>
-<circle cx="100" cy="55" r="4" fill="#ffb43b"/>
-</g>
-<rect x="70" y="400" width="94" height="72" fill="#f7ae29" opacity=".1"/><rect x="440" y="334" width="54" height="90" fill="#f7ae29" opacity=".12"/>
-<g fill="none" stroke-width="4" stroke="#eb8e18">
-<path d="M70 418V400h18M146 400h18v18m0 36v18h-18M88 472H70v-18"/>
-<path d="M440 352V334h18M476 334h18v18m0 54v18h-18M458 424H440v-18"/>
-</g>
-<g stroke="#ffb43b" stroke-width="2" fill="none"><path d="M164 436h26"/><path d="M467 424v14"/></g>
-<g fill="#ffb43b"><circle cx="164" cy="436" r="4"/><circle cx="467" cy="424" r="4"/></g>
 </svg>

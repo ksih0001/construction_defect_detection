@@ -31,6 +31,7 @@ from storage import Problem, database
 PUBLIC = {
     "index.html": "text/html; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
+    "scan.js": "text/javascript; charset=utf-8",
     "theme.css": "text/css; charset=utf-8",
     "facade.svg": "image/svg+xml",
     "detecta.svg": "image/svg+xml",

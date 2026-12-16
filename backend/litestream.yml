@@ -1,0 +1,9 @@
+# Litestream keeps a continuous copy of the SQLite database in a replica
+# (a Cloud Storage bucket on Cloud Run), so accounts and inspections survive
+# redeploys and idle shutdowns. The replica URL comes from LITESTREAM_REPLICA,
+# e.g. gcs://pcs-s01-demo-db/inspections.db or file:///tmp/replica for testing.
+dbs:
+  - path: /home/user/app/data/inspections.db
+    replicas:
+      - url: ${LITESTREAM_REPLICA}
+        sync-interval: 1s

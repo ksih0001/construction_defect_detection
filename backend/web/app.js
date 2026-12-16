@@ -97,11 +97,10 @@ function authPage(){
     return '<label for="f-'+name+'">'+title+'</label>'+(type==='password'?
       '<span class="pw">'+input+'<button type="button" data-act="peek" aria-pressed="false" aria-label="'+t('显示密码','Show password')+'">'+icon('eye')+'</button></span>':input);
   };
-  main.innerHTML='<div class="entry"><section class="intro">'+
+  main.innerHTML='<canvas class="backdrop" aria-hidden="true"></canvas><div class="entry"><section class="intro">'+
     '<h1>'+t('AI 混凝土表面检测','AI-Powered <br>Concrete Inspection')+'</h1>'+
     '<p class="lead">'+t('上传现场照片，查看疑似裂缝、剥落和钢筋锈蚀的位置。','Upload site photos to identify possible cracks, spalling and corrosion.')+'</p>'+
-    '<figure class="scene"><img src="/facade.svg" alt=""><span class="tag" aria-hidden="true">01 '+t('裂缝','Crack')+'</span>'+
-    '<span class="tag t2" aria-hidden="true">02 '+t('剥落','Spalling')+'</span><span class="tag t3" aria-hidden="true">03 '+t('锈蚀','Corrosion')+'</span></figure></section>'+
+    '<figure class="scene"><canvas aria-hidden="true"></canvas><figcaption class="hint">'+(matchMedia('(hover: none)').matches?t('用手指拖动扫描建筑','Drag to scan the building'):t('移动鼠标扫描建筑','Move your cursor to scan the building'))+'</figcaption></figure></section>'+
     '<section class="access"><form novalidate><h2>'+(signup?create:t('欢迎回来','Welcome back'))+'</h2>'+
     '<div class="tabs" role="group">'+btn('loginTab',sign,signup?'':'current')+btn('registerTab',create,signup?'current':'')+'</div>'+
     (signup?field('fullname',t('姓名','Full name'),'text','name',1,60):'')+
@@ -111,6 +110,8 @@ function authPage(){
     '<p class="error" role="alert" hidden></p>'+
     '<button type="submit" class="primary">'+(signup?create:t('登录工作台','Sign in to dashboard'))+icon('arrow')+'</button>'+
     '<small>'+icon('lock')+t('检测记录最多保留 7 天，之后自动删除','Inspections are deleted automatically after 7 days')+'</small></form></section></div>';
+  if(window.mountBackdrop)mountBackdrop($('.backdrop'));
+  if(window.mountScan)mountScan($('.scene canvas'),{crack:t('裂缝','Crack'),spalling:t('剥落','Spalling'),corrosion:t('锈蚀','Corrosion')},'/facade.svg');
   const form=$('form'), error=form.querySelector('.error'), submit=form.querySelector('[type=submit]');
   const fail=msg=>{error.textContent=msg;error.hidden=false};
   form.onsubmit=async e=>{
