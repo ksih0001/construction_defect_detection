@@ -101,7 +101,7 @@ function authPage(){
   main.innerHTML='<canvas class="backdrop" aria-hidden="true"></canvas><div class="entry"><section class="intro">'+
     '<h1>'+t('AI 混凝土表面检测','AI-Powered <br>Concrete Inspection')+'</h1>'+
     '<p class="lead">'+t('上传现场照片，查看疑似裂缝、剥落和钢筋锈蚀的位置。','Upload site photos to identify possible cracks, spalling and corrosion.')+'</p>'+
-    '<figure class="scene"><canvas aria-hidden="true"></canvas><figcaption class="hint">'+(matchMedia('(hover: none)').matches?t('用手指拖动扫描建筑','Drag to scan the building'):t('移动鼠标扫描建筑','Move your cursor to scan the building'))+'</figcaption></figure></section>'+
+    '<figure class="scene"><canvas aria-hidden="true"></canvas></figure></section>'+
     '<section class="access"><form novalidate><h2>'+(signup?create:t('欢迎回来','Welcome back'))+'</h2>'+
     '<div class="tabs" role="group">'+btn('loginTab',sign,signup?'':'current')+btn('registerTab',create,signup?'current':'')+'</div>'+
     (signup?field('fullname',t('姓名','Full name'),'text','name',1,60):'')+
