@@ -1,0 +1,7 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+tests/
+models/best.pt
+models/crack_seg.pt

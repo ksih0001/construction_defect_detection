@@ -7,6 +7,9 @@ run on a laptop, in a container, or from a different working directory.
     PCS_MODEL     path to an Ultralytics .pt file    (default: repository crack model)
     PCS_WEB       path to the static front-end dir   (default: backend/web)
     PCS_DB        path to the SQLite database        (default: backend/data/inspections.db)
+    PCS_BIND      address to listen on               (default: 127.0.0.1)
+    PCS_PUBLIC_HOST  extra Host names to accept over HTTPS, comma separated
+                  (default: SPACE_HOST, set automatically on Hugging Face Spaces)
 """
 import os
 from pathlib import Path
@@ -54,3 +57,13 @@ def database_path():
 
 def detect_mode():
     return os.environ.get("PCS_MODE", "auto").strip().lower()
+
+
+def bind_address():
+    return os.environ.get("PCS_BIND", "127.0.0.1").strip() or "127.0.0.1"
+
+
+def public_hosts():
+    """Host names (no port) served over HTTPS by a reverse proxy, e.g. a Space."""
+    value = os.environ.get("PCS_PUBLIC_HOST") or os.environ.get("SPACE_HOST") or ""
+    return {h.strip().lower() for h in value.split(",") if h.strip()}

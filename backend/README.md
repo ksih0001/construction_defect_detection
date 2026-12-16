@@ -98,3 +98,24 @@ cd backend
 ```
 
 环境变量：`PCS_MODE`、`PCS_MODEL`、`PCS_WEB`、`PCS_DB`。
+
+
+## 发布到网上（Google Cloud Run）
+
+`Dockerfile` 打包整个网站和三类别模型。已部署在 Google Cloud Run（项目 `pcs-s01-demo`，区域 `asia-southeast1`）：
+https://pcs-s01-1058739324017.asia-southeast1.run.app
+
+更新线上版本：
+
+```bash
+R=asia-southeast1; IMG=$R-docker.pkg.dev/pcs-s01-demo/web/pcs-s01:v2
+docker build --platform linux/amd64 -t $IMG .
+gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://$R-docker.pkg.dev
+docker push $IMG
+gcloud run deploy pcs-s01 --image $IMG --region $R --project pcs-s01-demo
+```
+
+- `PCS_BIND=0.0.0.0` 和 `PORT` 让服务器在容器里对外监听；`PCS_PUBLIC_HOST`（逗号分隔）列出允许的 HTTPS 域名，其他域名一律 403。本机运行方式不变。
+- 服务开了 `--no-cpu-throttling`：照片在后台线程分析，没有它分析会卡住。最多 1 个实例，无人访问时自动关停。
+- 账号和检测记录存在容器里，重启或更新后会清空，仅作演示用途。
+- Hugging Face Docker Space 现在需要 PRO 订阅，所以没用。

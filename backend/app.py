@@ -22,7 +22,7 @@ import time
 import webbrowser
 from urllib.parse import parse_qs, urlsplit
 
-from config import detect_mode, model_path, web_dir
+from config import bind_address, detect_mode, model_path, public_hosts, web_dir
 from detector import Detector
 from reports import make_report
 import storage as store
@@ -58,6 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         if cookie is not None:
             self.send_header("Set-Cookie",
                              f"{self.server.cookie}={cookie}; HttpOnly; SameSite=Strict; "
+                             + ("Secure; " if self.server.public else "") +
                              f"Path=/; Max-Age={43200 if cookie else 0}")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{download}"')
@@ -90,12 +91,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self):
         post = self.command == "POST"
-        host = self.headers.get("Host")
-        if host not in (f"127.0.0.1:{self.server.server_port}",
-                        f"localhost:{self.server.server_port}"):
+        host = self.headers.get("Host") or ""
+        if host in (f"127.0.0.1:{self.server.server_port}",
+                    f"localhost:{self.server.server_port}"):
+            origin = "http://" + host
+        elif host.lower() in self.server.public:
+            origin = "https://" + host  # behind the hosting provider's HTTPS proxy
+        else:
             raise Problem("origin", 403)
         if post and (self.headers.get("X-PCS") != "1"
-                     or self.headers.get("Origin", "http://" + host) != "http://" + host):
+                     or self.headers.get("Origin", origin) != origin):
             raise Problem("origin", 403)
         url = urlsplit(self.path)
         page = url.path.lstrip("/") or "index.html"
@@ -170,7 +175,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def server_at(port=0, mode=None, weights=None, web=None):
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer((bind_address(), port), Handler)
+    server.public = public_hosts()
     server.cookie = "pcs_" + str(server.server_port)
     server.web = Path(web).resolve() if web else web_dir()
     server.detector = Detector(weights=weights, mode=mode)
@@ -184,7 +190,7 @@ def server_at(port=0, mode=None, weights=None, web=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Construction defect inspection backend")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--mode", choices=("auto", "rules", "yolo", "hybrid"),
                         default=None, help="detection mode (default: PCS_MODE or auto)")
