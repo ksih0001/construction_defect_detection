@@ -252,7 +252,7 @@ function records(){
       '<div class="chips">'+j.labels.map(l=>'<span class="chip '+l.toLowerCase()+'">'+label(l)+'</span>').join('')+'</div>':'<strong>'+summary(j)+'</strong>')+
       (modeName(j.mode)?'<p>'+modeName(j.mode)+'</p>':'')+'</div>'+
     '<div class="actions">'+btn('job-'+j.id,t('查看详情','View details')+icon('arrow'),'soft')+(j.state==='done'?download(j,'secondary'):'')+
-    '<button type="button" data-act="del-'+j.id+'" class="icon-only danger" title="'+t('删除记录','Delete inspection')+'" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+'</button></div></div>').join('')||
+    '<button type="button" data-act="del-'+j.id+'" class="ghost danger" aria-label="'+t('删除记录','Delete inspection')+'">'+icon('trash')+t('删除','Delete')+'</button></div></div>').join('')||
     '<div class="panel empty">'+icon('clock')+'<p>'+t('暂无符合条件的记录','No matching inspections')+'</p>'+btn('new',createText(),'primary')+'</div>';
 }
 document.addEventListener('click',async e=>{

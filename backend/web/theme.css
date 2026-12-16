@@ -128,8 +128,8 @@ dialog .line:last-child{margin-top:16px;flex-wrap:wrap}
 .record .actions svg{width:17px;height:17px}
 .soft{background:var(--soft);color:var(--teal);min-height:44px;padding:10px 16px;font-size:15px}
 .soft:hover{background:#d2ebe4}
-.icon-only{width:44px;height:44px;padding:0;border:1px solid transparent;color:var(--muted)}
-.icon-only.danger:hover,.icon-only.danger:focus-visible{background:#fbecea;border-color:#ecc9c1;color:#a3341f}
+.ghost{min-height:44px;padding:10px 12px;border:1px solid transparent;background:none;color:var(--sub);font-size:15px}
+.ghost.danger:hover,.ghost.danger:focus-visible{background:#fbecea;border-color:#ecc9c1;color:#a3341f}
 .record .chips{padding:0}
 .chip:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
 .chip.crack{background:#e3f3ef;color:#08675d}
